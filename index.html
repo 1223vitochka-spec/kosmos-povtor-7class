@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Космічний веб-квест: Алгебра 7 клас</title>
+    <!-- Заставка (прев'ю при поділі посиланням) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Космічний веб-квест: Алгебра 7 клас">
+    <meta property="og:description" content="3 космічні локації, 33 алгебраїчні завдання та секретні слова. Перевір свої знання!">
+    <meta property="og:image" content="https://1223vitochka-spec.github.io/kosmos-povtor-7class/444.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #1b0e36 0%, #0d061f 100%);
+            color: #1e293b;
+            margin: 0;
+            padding: clamp(6px, 1.5vw, 16px);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .screen-overlay {
+            display: none;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+        .screen-overlay.active {
+            display: flex;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 6, 31, 0.82);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: clamp(8px, 2vw, 16px);
+            z-index: 50;
+        }
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .quest-card {
+            background: #ffffff;
+            border: 4px solid #fde047;
+            border-radius: 28px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6), 0 0 25px rgba(253, 224, 71, 0.22);
+            width: 92%;
+            max-width: 480px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            padding: clamp(18px, 4vw, 30px);
+            position: relative;
+        }
+
+        .quest-card-wide {
+            max-width: 560px;
+        }
+
+        .quest-panel {
+            background: #ffffff;
+            border: 3px solid #fde047;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-coral {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: #ffffff;
+            min-height: 46px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.45);
+        }
+        .btn-coral:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.65);
+        }
+        .btn-coral:active {
+            transform: translateY(1px);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: #ffffff;
+            min-height: 46px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.45);
+        }
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.65);
+        }
+
+        input[type="text"] {
+            font-size: 16px !important;
+        }
+
+        #game-wrapper {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            gap: clamp(8px, 1.2vw, 14px);
+        }
+        #game-wrapper.active {
+            display: flex;
+        }
+
+        .hud-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 14px;
+            padding: clamp(8px, 1.4vw, 12px) clamp(12px, 2vw, 24px);
+            font-size: clamp(12px, 2.8vw, 16px);
+        }
+
+        .game-workspace {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: clamp(8px, 1.4vw, 14px);
+            width: 100%;
+            min-height: 0;
+        }
+
+        .scene-wrapper {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: clamp(4px, 0.8vw, 8px);
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #scene-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1024 / 559;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #020617;
+        }
+
+        .game-sidebar {
+            width: clamp(255px, 25vw, 325px);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.2vw, 12px);
+        }
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.2vw, 10px);
+        }
+
+        .action-btn {
+            min-height: 44px;
+            padding: 10px 14px;
+            font-size: clamp(13px, 2.6vw, 15px);
+        }
+
+        @media (max-width: 900px) {
+            .hud-bar {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px 10px;
+            }
+            .hud-item-student {
+                grid-column: span 2;
+                border-bottom: 1px dashed #e2e8f0;
+                padding-bottom: 4px;
+            }
+            .game-workspace {
+                flex-direction: column;
+            }
+            .game-sidebar {
+                width: 100%;
+            }
+            .sidebar-actions {
+                flex-direction: row;
+            }
+            .sidebar-actions > button {
+                flex: 1 1 0;
+            }
+        }
+
+        @media (max-height: 540px) and (orientation: landscape) {
+            body {
+                padding: 4px 8px;
+            }
+            .hud-bar {
+                display: flex;
+                flex-wrap: nowrap;
+                padding: 4px 12px;
+                font-size: 12px;
+                gap: 8px;
+            }
+            .hud-item-student {
+                grid-column: auto;
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+            .game-workspace {
+                flex-direction: row;
+            }
+            .scene-wrapper {
+                max-height: calc(100dvh - 54px);
+            }
+            #scene-container {
+                width: auto;
+                height: 100%;
+                max-width: 100%;
+                max-height: calc(100dvh - 64px);
+            }
+            .game-sidebar {
+                width: clamp(220px, 28vw, 270px);
+            }
+            .sidebar-actions {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .action-btn {
+                min-height: 36px;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
+
+        .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 5.2%;
+    aspect-ratio: 1 / 1;
+    min-width: 26px;
+    min-height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    z-index: 10;
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+        .hotspot:hover, .hotspot:active {
+            background: rgba(255, 255, 255, 0.03);
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.9);
+            transform: translate(-50%, -50%) scale(1.22);
+        }
+
+        .hotspot-portal {
+            width: 8.2%;
+            height: 10.2%;
+            aspect-ratio: auto;
+            min-width: 36px;
+            min-height: 30px;
+            border-radius: 16px;
+            border: 2.5px dashed #fde047;
+            background: transparent;
+            box-shadow: 0 0 6px rgba(15, 23, 42, 0.45);
+            animation: portalPulse 2.3s infinite ease-in-out;
+        }
+
+        .hotspot-portal:hover, .hotspot-portal:active {
+            border-color: #fde047;
+            background: rgba(253, 224, 71, 0.16);
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.85);
+        }
+
+        @keyframes portalPulse {
+            0%, 100% { box-shadow: 0 0 6px rgba(253, 224, 71, 0.3); }
+            50% { box-shadow: 0 0 18px rgba(253, 224, 71, 0.85); }
+        }
+
+        .letter-chip {
+            background: linear-gradient(135deg, #f3e8ff 0%, #fef9c3 100%);
+            border: 2px solid #a855f7;
+            color: #581c87;
+            font-weight: 900;
+            font-size: 0.88rem;
+            width: 27px;
+            height: 27px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(168, 85, 247, 0.22);
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .letter-slot-empty {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            color: #cbd5e1;
+            font-weight: 800;
+            font-size: 0.78rem;
+            width: 27px;
+            height: 27px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -15px;
+            width: 10px;
+            height: 16px;
+            border-radius: 3px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+.space-bubble {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    z-index: 25;
+    pointer-events: none;
+    max-width: min(260px, 75vw);
+    padding: 9px 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.96) 0%, rgba(88, 28, 135, 0.95) 100%);
+    border: 2px solid #fde047;
+    color: #fef9c3;
+    font-weight: 800;
+    font-size: clamp(12px, 2.2vw, 14px);
+    line-height: 1.3;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(253, 224, 71, 0.45);
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.space-bubble.show {
+    opacity: 1;
+    transform: translate(-50%, -112%);
+}
+
+.space-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-top-color: #fde047;
+}
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+        }
+
+        #toast {
+            transition: opacity 0.25s ease;
+        }
+
+#game-wrapper:fullscreen {
+    background: radial-gradient(circle at 50% 25%, #1b0e36 0%, #0d061f 100%);
+    padding: clamp(10px, 2vw, 20px);
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.scene-fs-btn,
+.scene-wrapper:fullscreen .scene-fs-btn,
+.scene-wrapper:-webkit-full-screen .scene-fs-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    z-index: 30;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 2px solid rgba(253, 224, 71, 0.7);
+    background: rgba(15, 23, 42, 0.45);
+    color: #fde047;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.55 !important;
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+}
+
+@media (hover: hover) {
+    .scene-fs-btn:hover,
+    .scene-wrapper:fullscreen .scene-fs-btn:hover,
+    .scene-wrapper:-webkit-full-screen .scene-fs-btn:hover {
+        opacity: 0.9 !important;
+        transform: scale(1.08);
+        background: rgba(88, 28, 135, 0.8);
+    }
+}
+.scene-fs-btn:active,
+.scene-wrapper:fullscreen .scene-fs-btn:active {
+    opacity: 0.75;
+    transform: scale(0.96);
+}
+        .scene-wrapper:fullscreen {
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            max-height: none;
+            padding: 12px;
+            background: #050816;
+            border: none;
+            border-radius: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene-wrapper:fullscreen #scene-container {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 1024 / 559;
+        }
+.scene-wrapper:fullscreen .modal-backdrop.active {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    font-size: 0.85em;
+    margin: 0 0.14em;
+}
+.math-frac .num {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 0.18em 0.05em;
+}
+.math-frac .den {
+    padding: 0.08em 0.18em 0;
+}
+.math-mixed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.12em;
+    vertical-align: middle;
+}
+    </style>
+</head>
+<body>
+
+    <!-- ФОНОВА МУЗИКА (локальний файл 1.mp3 у тій самій папці) -->
+    <audio id="bg-music" src="1.mp3" loop preload="auto"></audio>
+
+    <!-- ==================== 1. ЕКРАН РЕЄСТРАЦІЇ ==================== -->
+    <section id="screen-register" class="screen-overlay active">
+        <div class="quest-card text-center">
+            <h1 class="text-2xl sm:text-3xl font-black text-purple-700 mb-2 flex items-center justify-center gap-2">
+                <span>🚀</span> Космічний Квест <span>🚀</span>
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base mb-5 font-semibold">
+                Зареєструйся, щоб розпочати космічну місію з математики та зберегти свої досягнення.
+            </p>
+
+            <div class="text-left mb-4">
+                <label for="input-name" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+                    Ваше Прізвище та Ім'я:
+                </label>
+                <input id="input-name" type="text" placeholder="наприклад, Шевченко Тарас"
+                    class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none text-slate-800 font-bold transition">
+            </div>
+
+            <div class="text-left mb-5">
+                <label for="input-class" class="block text-sm font-extrabold text-slate-700 mb-1.5">
+                    Клас:
+                </label>
+                <input id="input-class" type="text" placeholder="наприклад, 8-А"
+                    class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none text-slate-800 font-bold transition">
+            </div>
+
+            <p id="reg-error" class="text-red-600 text-sm font-extrabold mb-3 hidden">
+                ⚠️ Будь ласка, введіть прізвище, ім'я, клас
+            </p>
+
+            <button type="button" onclick="toggleMusic()"
+                class="btn-purple w-full py-3 rounded-full font-extrabold text-base mb-3 flex items-center justify-center gap-2 cursor-pointer">
+                <span>🎵</span> <span id="reg-music-label">Увімкнути музику</span>
+            </button>
+
+            <button type="button" onclick="goToRules()"
+                class="btn-coral w-full py-3.5 rounded-full font-extrabold text-lg flex items-center justify-center gap-2 cursor-pointer">
+                <span>Далі</span> <span>➡️</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 2. ЕКРАН ПРАВИЛ ==================== -->
+    <section id="screen-rules" class="screen-overlay">
+        <div class="quest-card quest-card-wide text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-purple-700 mb-3 flex items-center justify-center gap-2">
+                <span>🛸</span> Космічна місія: Алгебра! <span>🛸</span>
+            </h2>
+
+            <div class="bg-slate-50 border-l-4 border-purple-600 rounded-2xl p-4 sm:p-5 text-left text-slate-700 mb-5 space-y-2.5 shadow-inner">
+                <p class="font-semibold text-sm sm:text-base leading-relaxed">
+                    Вітаю на борту, <span id="rules-student-name" class="text-purple-700 font-extrabold"></span>!
+                    Тобі потрібно пройти <strong>3 космічні локації</strong> та розв'язати <strong>33 алгебраїчні завдання</strong> (9 на 1-му рівні, 10 на 2-му рівні та 14 на 3-му рівні).
+                    За кожну правильну відповідь ти отримуєш <strong>1 бал</strong> та <strong>секретну літеру</strong>.
+                    З літер кожного рівня склади кодове слово для переходу далі, а на 3-му рівні запусти шатл для повернення додому!
+                </p>
+
+                <div class="pt-1 font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                    <span>⚠️</span> Важливі правила:
+                </div>
+                <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm font-semibold">
+                    <li>Відповіді вписуй англійською мовою з маленької літери або числом без одиниць вимірювання та пропусків.</li>
+<li>Степені записуй за допомогою знаку ^ (наприклад: <code class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">a^5</code>).</li>
+                    <li>Десяткові дроби записуй через кому (наприклад: <code class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">4,5</code>).</li>
+<li>Звичайні дроби записуй через риску слеш (наприклад: <code class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">4/5</code>).</li>
+<li>Мішані дроби перетворюй на десяткові.</li>
+
+
+                    <li>Кодові слова для переходів та фіналу вводь українською мовою.</li>
+                </ul>
+            </div>
+
+            <button type="button" onclick="startGame()"
+                class="btn-coral w-full py-3.5 rounded-full font-extrabold text-lg flex items-center justify-center gap-2 cursor-pointer">
+                <span>Почати гру!</span> <span>✨</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 3. ІГРОВИЙ ЕКРАН ==================== -->
+    <main id="game-wrapper">
+        <header class="quest-panel hud-bar font-extrabold text-slate-700">
+            <div class="hud-item-student flex items-center gap-1.5 truncate">
+                <span>👨‍🚀 Учень:</span>
+                <span id="hud-student" class="text-purple-700 truncate"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span>🪐 Рівень:</span>
+                <span id="hud-level" class="text-purple-700">1 / 3</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span>🔍 Знайдено:</span>
+                <span id="hud-found" class="text-purple-700">0 / 36</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span>🏆 Бали:</span>
+                <span id="hud-score" class="text-purple-700">0 / 33</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span>⏳ Час:</span>
+                <span id="hud-timer" class="text-purple-700 font-mono">00:00</span>
+            </div>
+        </header>
+
+        <div class="game-workspace">
+           <div class="quest-panel scene-wrapper" id="scene-wrapper">
+                <div id="scene-container">
+                    <img id="scene-bg" src="image/1.png" alt="Космічна локація"
+                        class="w-full h-full object-fill block select-none pointer-events-none"
+                        onerror="handleImageFallback(this)">
+                    <div id="hotspots-layer" class="absolute inset-0"></div>
+                    <div id="space-bubble" class="space-bubble" role="status" aria-live="polite"></div>
+<!-- Значок переходу у повноекранний режим і виходу з нього -->
+                    <button type="button" id="scene-fs-btn" onclick="toggleSceneFullscreen()"
+                        title="На весь екран"
+                        class="scene-fs-btn">
+                        <span id="scene-fs-icon">⛶</span>
+                    </button>
+                </div>
+
+<!-- ==================== МОДАЛЬНЕ ВІКНО ЗАВДАННЯ ==================== -->
+    <div id="modal-task" class="modal-backdrop">
+        <div class="quest-card quest-card-wide">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="task-badge" class="bg-purple-100 text-purple-800 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                    Завдання #1
+                </span>
+                <button type="button" onclick="closeTaskModal()"
+                    class="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 font-black flex items-center justify-center transition cursor-pointer shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <div id="task-diagram" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-2 mb-3 flex items-center justify-center"></div>
+
+            <p id="task-question" class="text-slate-800 font-bold text-sm sm:text-base leading-snug mb-4"></p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="task-answer-input" type="text" placeholder="Введіть відповідь..."
+                    onkeydown="if(event.key==='Enter') submitTaskAnswer()"
+                    class="flex-1 px-4 py-3 rounded-xl border-2 border-purple-300 focus:border-purple-600 focus:outline-none text-slate-900 font-extrabold">
+                <button type="button" onclick="submitTaskAnswer()"
+                    class="btn-coral px-6 py-3 rounded-xl font-extrabold text-base cursor-pointer">
+                    Відповісти ✨
+                </button>
+            </div>
+            <p id="task-feedback" class="text-sm font-extrabold mt-2.5 hidden"></p>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНЕ ВІКНО ПОРТАЛУ (ПЕРЕХІД / ФІНАЛ) ==================== -->
+    <div id="modal-portal" class="modal-backdrop">
+        <div class="quest-card text-center">
+            <button type="button" onclick="closePortalModal()"
+                class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 font-black flex items-center justify-center transition cursor-pointer">
+                ✕
+            </button>
+
+            <div id="portal-icon" class="text-4xl mb-1.5">🛸</div>
+            <h3 id="portal-title" class="text-xl sm:text-2xl font-black text-purple-700 mb-2">
+                Пульт переходу
+            </h3>
+            <p id="portal-desc" class="text-slate-600 text-xs sm:text-sm font-semibold mb-3"></p>
+
+            <div class="mb-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <p id="portal-progress-hint" class="text-xs font-extrabold text-purple-700 mb-2"></p>
+                <div id="portal-letters-preview" class="flex flex-wrap justify-center gap-1 min-h-[30px]"></div>
+            </div>
+
+            <input id="portal-code-input" type="text" placeholder="Введи кодове слово..."
+                onkeydown="if(event.key==='Enter') checkPortalCode()"
+                class="w-full px-4 py-3 rounded-xl border-2 border-purple-300 focus:border-purple-600 focus:outline-none text-center text-slate-900 font-black uppercase mb-3">
+
+            <p id="portal-error" class="text-red-600 text-sm font-extrabold mb-3 hidden"></p>
+
+            <button type="button" onclick="checkPortalCode()"
+                class="btn-coral w-full py-3 rounded-full font-extrabold text-base sm:text-lg cursor-pointer">
+                Підтвердити код 🚀
+            </button>
+        </div>
+
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white border-2 border-yellow-300 px-4 py-2.5 rounded-full font-extrabold text-xs sm:text-base shadow-2xl opacity-0 pointer-events-none z-50 text-center max-w-[92vw]"></div>
+
+    </div>
+
+    <!-- ==================== МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ЗАВЕРШЕННЯ ==================== -->
+    <div id="modal-confirm-finish" class="modal-backdrop">
+        <div class="quest-card text-center">
+            <div class="text-4xl mb-2">🏁</div>
+            <h3 class="text-xl sm:text-2xl font-black text-purple-700 mb-2">Завершити квест?</h3>
+            <p class="text-slate-600 text-sm sm:text-base font-semibold mb-5">
+                Ти впевнений, що хочеш завершити місію зараз? Твій поточний результат та час будуть зафіксовані.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="closeFinishConfirmModal()"
+                    class="flex-1 py-3 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold cursor-pointer min-h-[46px]">
+                    Продовжити гру
+                </button>
+                <button type="button" onclick="finishQuest(false)"
+                    class="flex-1 py-3 rounded-full btn-coral font-extrabold cursor-pointer">
+                    Так, завершити
+                </button>
+            </div>
+        </div>
+    </div>
+            </div>
+
+            <aside class="game-sidebar">
+                <div class="quest-panel p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                        <h3 class="text-purple-700 font-black text-sm sm:text-base text-center mb-1.5 flex items-center justify-center gap-1">
+                            <span>✨</span> Зібрані літери <span>✨</span>
+                        </h3>
+
+                        <!-- Рівень 1 (9 літер: геометрія) -->
+                        <div class="mb-2 bg-purple-50/75 border border-purple-200 rounded-xl p-2">
+                            <div class="flex items-center justify-between text-[11px] font-extrabold text-purple-900 mb-1">
+                                <span>🛸 Рівень 1 (В дорозі):</span>
+                                <span id="count-l1">0 / 9</span>
+                            </div>
+                            <div id="letters-l1" class="flex flex-wrap justify-center gap-1"></div>
+                        </div>
+
+                        <!-- Рівень 2 (10 літер: мілетський) -->
+                        <div class="mb-2 bg-amber-50/75 border border-amber-200 rounded-xl p-2">
+                            <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-900 mb-1">
+                                <span>🚪 Рівень 2 (Висадка):</span>
+                                <span id="count-l2">0 / 10</span>
+                            </div>
+                            <div id="letters-l2" class="flex flex-wrap justify-center gap-1"></div>
+                        </div>
+
+                        <!-- Рівень 3 (14 літер: пропорційність) -->
+                        <div class="bg-sky-50/75 border border-sky-200 rounded-xl p-2">
+                            <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-900 mb-1">
+                                <span>🚀 Рівень 3 (Шатл):</span>
+                                <span id="count-l3">0 / 14</span>
+                            </div>
+                            <div id="letters-l3" class="flex flex-wrap justify-center gap-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-2 text-center border border-slate-200">
+                        <p id="portal-tip" class="text-[11px] sm:text-xs font-bold text-slate-700 leading-snug">
+                            💡 Збери літери 1-го рівня та натисни на центральний синій пульт під радаром!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions">
+                    <button type="button" onclick="openFinishConfirmModal()"
+                        class="action-btn rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white font-extrabold shadow-lg border-2 border-emerald-200 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🏁</span> <span>Закінчити квест</span>
+                    </button>
+
+                    <button type="button" onclick="toggleMusic()"
+                        class="action-btn rounded-xl bg-gradient-to-r from-slate-700 to-purple-900 hover:from-slate-600 hover:to-purple-800 text-white font-extrabold shadow-lg border-2 border-purple-300 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span id="game-music-icon">🔇</span> <span id="game-music-label">Музика: Вимк</span>
+                    </button>
+     <button type="button" id="fullscreen-btn" onclick="toggleFullscreen()"
+    class="action-btn rounded-xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 text-white font-extrabold shadow-lg border-2 border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
+    <span id="fullscreen-icon">⛶</span> <span id="fullscreen-label">На весь екран</span>
+</button>          
+
+ </div>
+            </aside>
+        </div>
+    </main>
+
+    
+
+    <!-- ==================== 4. ЕКРАН ЗАВЕРШЕННЯ ==================== -->
+    <section id="screen-finish" class="screen-overlay">
+        <div class="quest-card quest-card-wide text-center">
+            <h2 class="text-2xl sm:text-3xl font-black text-purple-700 mb-2 flex items-center justify-center gap-2">
+                <span>🎉</span> Вітаємо! Ти завершив місію! <span>🎉</span>
+            </h2>
+            <p class="text-slate-600 font-bold text-sm sm:text-base mb-5">
+                Космічний квест з математики пройдено! Твої результати зафіксовано:
+            </p>
+
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 text-left space-y-3 mb-6 text-sm sm:text-lg font-bold text-slate-700">
+                <div class="flex items-center gap-2.5">
+                    <span>👤</span>
+                    <span>Учень: <span id="res-student" class="text-slate-900 font-extrabold"></span></span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span>🏆</span>
+                    <span>Набрано балів: <span id="res-score" class="text-slate-900 font-extrabold"></span></span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span>🎓</span>
+                    <span>Оцінка за 12-бальною шкалою: <span id="res-grade" class="text-purple-700 font-black text-lg sm:text-xl"></span></span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span>⏳</span>
+                    <span>Час проходження: <span id="res-time" class="text-slate-900 font-extrabold font-mono"></span></span>
+                </div>
+            </div>
+
+            <button type="button" onclick="resetQuest()"
+                class="btn-coral w-full py-3.5 rounded-full font-extrabold text-lg flex items-center justify-center gap-2 cursor-pointer">
+                <span>Грати знову</span> <span>🌟</span>
+            </button>
+        </div>
+    </section>
+
+    
+
+    <script>
+        /* ==================== СТАН ГРИ ==================== */
+        const MAX_TASKS = 33;
+        const MAX_FOUND = 36; // 33 завдання + 3 переходи
+
+        const state = {
+            studentName: '',
+            studentClass: '',
+            level: 1,
+            score: 0,
+            foundCount: 0,
+            seconds: 0,
+            timerInterval: null,
+            musicPlaying: false,
+            sfxCtx: null,
+            currentTaskId: null,
+            taskStatus: {},
+missClicks: 0,
+            portalUnlocked: { 1: false, 2: false, 3: false },
+            lettersL1: [],
+            lettersL2: [],
+            lettersL3: []
+        };
+
+        const PORTAL_CODES = {
+            1: 'многочлен',
+            2: 'тотожність',
+            3: 'перемножування'
+        };
+
+const missPhrases = [
+            "Не там шукаєш!",
+            "Поки ти тицяєш, інші уже вдома!",
+            "Зовсім поруч!",
+            "Трохи не туди",
+            "Тут лише космічний пил",
+            "Наполегливості тобі не займати!",
+            "Ще трохи - і ти чемпіон!",
+            "Ще не всі куточки обстежені!"
+        ];
+
+
+        const LEVEL_COUNTS = { 1: 9, 2: 10, 3: 14 };
+
+        /* ==================== 33 ЗАВДАННЯ З МАТЕМАТИКИ (6 КЛАС) ==================== */
+
+/* ==================== КОДОВІ СЛОВА (АЛГЕБРА 7 КЛАС) ==================== */
+const LEVEL_PASSWORDS = {
+    1: 'многочлен',
+    2: 'тотожність',
+    3: 'перемножування'
+};
+
+/* ==================== 33 ЗАВДАННЯ З АЛГЕБРИ (7 КЛАС) ==================== */
+const TASKS = [
+    // --- РІВЕНЬ 1 (9 завдань, початковий і середній рівень; слово МНОГОЧЛЕН) ---
+    {
+        id: 1, level: 1, letter: 'М',
+        x: 50.8, y: 5.5, label: 'Верхня помаранчева лампа',
+        topic: 'Лінійні рівняння',
+        question: 'Розв’яжіть рівняння: 3x - 7 = 14.',
+        answer: '7',
+        svg: ''
+    },
+    {
+        id: 2, level: 1, letter: 'Н',
+        x: 19.5, y: 40.0, label: 'Планета у лівому ілюмінаторі',
+        topic: 'Властивості степенів',
+        question: 'Обчисліть значення виразу: (2³ · 2⁵) : 2⁶.',
+        answer: '4',
+        svg: ''
+    },
+    {
+        id: 3, level: 1, letter: 'О',
+        x: 56.8, y: 24.5, label: 'Спіральна галактика',
+        topic: 'Зведення подібних доданків многочлена',
+        question: 'Зведіть подібні доданки в многочлені 5x - 2 + 3x + 8.',
+        answer: '8x+6',
+        svg: ''
+    },
+    {
+        id: 4, level: 1, letter: 'Г',
+        x: 71.5, y: 30.0, label: 'Місяць в ілюмінаторі',
+        topic: 'Одночлен, множення одночленів',
+        question: 'Знайдіть коефіцієнт одночлена, отриманого після множення: -2x²y · 5xy³.',
+        answer: '-10',
+        svg: ''
+    },
+    {
+        id: 5, level: 1, letter: 'О',
+        x: 31.8, y: 56.5, label: 'Лівий монітор з ракетою',
+        topic: 'Розкриття дужок і зведення подібних',
+        question: 'Розкрийте дужки та зведіть подібні доданки виразу 4(a - 2) + 3a.',
+        answer: '7a-8',
+        svg: ''
+    },
+    {
+        id: 6, level: 1, letter: 'Ч',
+        x: 49.5, y: 55.5, label: 'Центральний радар-приціл',
+        topic: 'Властивості степенів',
+        question: 'Обчисліть: (3²)² : 3².',
+        answer: '9',
+        svg: ''
+    },
+    {
+        id: 7, level: 1, letter: 'Л',
+        x: 69.5, y: 58.5, label: 'Правий монітор із голограмою',
+        topic: 'Множення одночлена на многочлен',
+        question: 'Спростіть вираз та знайдіть його значення при x = 2: 3x(x - 1) - 3x².',
+        answer: '-6',
+        svg: ''
+    },
+    {
+        id: 8, level: 1, letter: 'Е',
+        x: 26.8, y: 68.5, label: 'Лівий штурвал керування',
+        topic: 'Винесення спільного множника за дужки',
+        question: 'Винесіть спільний множник за дужки у виразі 6a + 12b.',
+        answer: '6(a+2b)',
+        svg: ''
+    },
+    {
+        id: 9, level: 1, letter: 'Н',
+        x: 90.5, y: 64.5, label: 'Правий синій радар',
+        topic: 'Лінійні рівняння',
+        question: 'Розв’яжіть рівняння: 5x-6 = 2x + 18.',
+        answer: '8',
+        svg: ''
+    },
+
+    // --- РІВЕНЬ 2 (10 завдань, середній і достатній рівень; слово ТОТОЖНІСТЬ) ---
+    {
+        id: 10, level: 2, letter: 'Т',
+        x: 12, y: 12.0, label: 'Фіолетова планета з кільцями',
+        topic: 'Лінійні рівняння',
+        question: 'Розв’яжіть рівняння: 2(x + 3) - 4 = 8(3-x).',
+        answer: '2,2',
+        svg: ''
+    },
+    {
+        id: 11, level: 2, letter: 'О',
+        x: 12, y: 44, label: 'Станція',
+        topic: 'Властивості степенів',
+        question: 'Обчисліть значення дробу: <span class="math-frac"><span class="num">5<sup>7</sup> · 5<sup>2</sup></span><span class="den">5<sup>8</sup></span></span>.',
+        answer: '5',
+        svg: ''
+    },
+    {
+        id: 12, level: 2, letter: 'Т',
+        x: 46.5, y: 17.5, label: 'Літаюча тарілка з прибульцем',
+        topic: 'Зведення подібних доданків многочлена',
+        question: 'Зведіть многочлен 4x² - 3x + 2x² + 5x - 6x² до стандартного вигляду.',
+        answer: '2x',
+        svg: ''
+    },
+    {
+        id: 13, level: 2, letter: 'О',
+        x: 71.5, y: 17.5, label: 'Велика блакитна планета',
+        topic: 'Одночлен, множення одночленів',
+        question: 'Який степінь має одночлен, отриманий у результаті множення: 3a²b³ · (-4a⁴b)⁴?',
+        answer: '25',
+        svg: ''
+    },
+    {
+        id: 14, level: 2, letter: 'Ж',
+        x: 89, y: 12.0, label: 'Супутник із сонячними батареями',
+        topic: 'Розкриття дужок і зведення подібних',
+        question: 'Спростіть вираз 5(2x - 1) - 3(3x + 2) та знайдіть його значення при x = 15.',
+        answer: '4',
+        svg: ''
+    },
+    {
+        id: 15, level: 2, letter: 'Н',
+        x: 28.5, y: 26.5, label: 'Орбітальний зонд з антенами',
+        topic: 'Множення одночлена на многочлен',
+        question: 'Розв’яжіть рівняння: 4x(x - 2) - 4x² = -24.',
+        answer: '3',
+        svg: ''
+    },
+    {
+        id: 16, level: 2, letter: 'І',
+        x: 66.2, y: 35.5, label: 'Ракета у польоті',
+        topic: 'Множення многочленів',
+        question: 'Розкрийте дужки (x + 3)(x - 2) - x² і зведіть подібні доданки.',
+        answer: 'x-6',
+        svg: ''
+    },
+    {
+        id: 17, level: 2, letter: 'С',
+        x: 88.5, y: 30.5, label: 'Спіральна галактика праворуч',
+        topic: 'Винесення спільного множника за дужки',
+        question: 'Розкладіть вираз на множники:   3x + 9 – xy – 3y.',
+        answer: '(x+3)(3-y)',
+        svg: ''
+    },
+    {
+        id: 18, level: 2, letter: 'Т',
+        x: 86.2, y: 58.5, label: 'Велика ракета на стартовому столі',
+        topic: 'Розкладання на множники способом групування',
+        question: 'Спростіть вираз (5х – 1) – ( 3х – 1 ).',
+        answer: '2x',
+        svg: ''
+    },
+    {
+        id: 19, level: 2, letter: 'Ь',
+        x: 69.5, y: 76, label: 'Кристали',
+        topic: 'Властивості степенів',
+        question: 'Обчисліть: <span class="math-frac"><span class="num">2<sup>4</sup> · 5<sup>4</sup></span><span class="den">10<sup>3</sup></span></span>.',
+        answer: '10',
+        svg: ''
+    },
+
+    // --- РІВЕНЬ 3 (14 завдань, достатній і високий рівень; слово ПЕРЕМНОЖУВАННЯ) ---
+    {
+        id: 20, level: 3, letter: 'П',
+        x: 10, y: 12.8, label: 'Фігурка космонавта на верхній полиці',
+        topic: 'Лінійні рівняння',
+        question: 'Розв’яжіть рівняння: 3(2x - 5) - 2(x - 4) = 13.',
+        answer: '5',
+        svg: ''
+    },
+    {
+        id: 21, level: 3, letter: 'Е',
+        x: 17.5, y: 38.8, label: 'Голограма планети на стіні ліворуч',
+        topic: 'Властивості степенів',
+        question: 'Обчисліть значення виразу: <span class="math-frac"><span class="num">3<sup>16</sup> · 2<sup>10</sup></span><span class="den">54<sup>5</sup></span></span>.',
+answer: '96',
+        svg: ''
+    },
+    {
+        id: 22, level: 3, letter: 'Р',
+        x: 4.8, y: 61.8, label: 'Кругла подушка-робот на ліжку',
+        topic: 'Множення многочленів',
+        question: 'Розв’яжіть рівняння: (x + 2)(x - 3) - x(x - 5) = 10.',
+        answer: '4',
+        svg: ''
+    },
+    {
+        id: 23, level: 3, letter: 'Е',
+        x: 11.8, y: 69.2, label: 'Планшет на синьому ліжку',
+        topic: 'Одночлен, піднесення до степеня',
+        question: 'Знайдіть значення виразу (-2x²y)³ · (1/2)x⁴y² при x = -1, y = 1.',
+        answer: '-4',
+        svg: ''
+    },
+    {
+        id: 24, level: 3, letter: 'М',
+        x: 42.2, y: 65.5, label: 'Синій рюкзак біля вікна',
+        topic: 'Винесення спільного множника за дужки',
+        question: 'Знайдіть суму коренів рівняння: x⁴ - 5x³ = 0.',
+        answer: '5',
+        svg: ''
+    },
+    {
+        id: 25, level: 3, letter: 'Н',
+        x: 52.8, y: 92.8, label: 'Круглий килимок із планетою',
+        topic: 'Розкладання на множники способом групування',
+        question: 'Який вираз треба підставити замість *, щоб рівність була правильною: * · 5a<sup>5</sup>x<sup>3</sup> = -45a<sup>7</sup>bx<sup>3</sup>.',
+answer: '-9a^2b',
+        svg: ''
+    },
+    {
+        id: 26, level: 3, letter: 'О',
+        x: 70.4, y: 74.8, label: 'Космічні кросівки на підлозі',
+        topic: 'Розкриття дужок, зведення подібних',
+        question: 'Спростіть вираз 2a(3a - 4) - 3a(2a - 5) - 7a та знайдіть його значення при будь-якому a.',
+        answer: '0',
+        svg: ''
+    },
+    {
+        id: 27, level: 3, letter: 'Ж',
+        x: 88.2, y: 18.8, label: 'Постер із ракетою на правій стіні',
+        topic: 'Множення многочленів',
+        question: 'Доведіть, що вираз (x - 4)(x + 7) - (x + 1)(x + 2) не залежить від x. Чому дорівнює його значення?',
+        answer: '-30',
+        svg: ''
+    },
+    {
+        id: 28, level: 3, letter: 'У',
+        x: 82.2, y: 38.2, label: 'Телескоп біля вікна',
+        topic: 'Властивості степенів',
+       question: 'Обчисліть значення виразу: <span class="math-frac"><span class="num">3<sup>7</sup> · 9<sup>2</sup></span><span class="den">27<sup>3</sup></span></span>.',
+        answer: '9',
+        svg: ''
+    },
+    {
+        id: 29, level: 3, letter: 'В',
+        x: 91.5, y: 48.8, label: 'Монітор на робочому столі',
+        topic: 'Лінійні рівняння з дробами',
+        question: 'Розв’яжіть рівняння: <span class="math-frac"><span class="num">x - 1</span><span class="den">2</span></span> + <span class="math-frac"><span class="num">x + 5</span><span class="den">4</span></span> = 3.',
+answer: '3',
+        svg: ''
+    },
+    {
+        id: 30, level: 3, letter: 'А',
+        x: 96.2, y: 84.5, label: 'Синій термос на тумбочці',
+        topic: 'Винесення спільного множника за дужки',
+        question: 'Обчисліть значення виразу 17,2 · 8,1 + 23,8 · 5,1 – 17,2 · 7,6 – 23,8 · 4,6',
+        answer: '20,5',
+        svg: ''
+    },
+    {
+        id: 31, level: 3, letter: 'Н',
+        x: 87.8, y: 92.5, label: 'Книга із планетою на столику',
+        topic: 'Розкладання на множники способом групування',
+        question: 'Знайдіть більший корінь рівняння: x² + 3x - 2x - 6 = 0.',
+        answer: '2',
+        svg: ''
+    },
+    {
+        id: 32, level: 3, letter: 'Н',
+        x: 24.5, y: 50, label: 'Квітка на столі зліва',
+        topic: 'Множення многочленів (задача)',
+        question: 'Значення змінних m, n і p такі, що m<sup>3</sup>n<sup>2</sup> = 3, <span class="math-frac"><span class="num">1</span><span class="den">3</span></span>n<sup>3</sup>p<sup>2</sup> = 5. Знайдіть значення виразу 2m<sup>3</sup>n<sup>8</sup>p<sup>4</sup>.',
+answer: '1350',
+        svg: ''
+    },
+    {
+        id: 33, level: 3, letter: 'Я',
+        x: 5, y: 30, label: 'Книга на полиці зліва',
+        topic: 'Властивості степенів (рівняння)',
+        question: 'Знайдіть натуральне число n, при якому виконується рівність: 2ⁿ · 2³ = 128.',
+        answer: '4',
+        svg: ''
+    }
+];
+
+const PORTALS = {
+    1: { x: 50.8, y: 72.5, label: 'Центральний пульт переходу на 2-й рівень' },
+    2: { x: 18.2, y: 60, label: 'Шлюз переходу на 3-й рівень' },
+    3: { x: 69.2, y: 24.8, label: 'Космічний шатл у вікні (Завершення квесту)' }
+};
+
+        /* ==================== АУДІО: 1.MP3 ТА ЗВУКОВІ ЕФЕКТИ (WEB AUDIO API) ==================== */
+        function getBgMusicElement() {
+            return document.getElementById('bg-music');
+        }
+
+        function syncMusicButtons(playing) {
+            state.musicPlaying = playing;
+            const regLabel = document.getElementById('reg-music-label');
+            const gameIcon = document.getElementById('game-music-icon');
+            const gameLabel = document.getElementById('game-music-label');
+
+            if (playing) {
+                regLabel.textContent = 'Вимкнути музику';
+                gameIcon.textContent = '🔊';
+                gameLabel.textContent = 'Музика: Увімк';
+            } else {
+                regLabel.textContent = 'Увімкнути музику';
+                gameIcon.textContent = '🔇';
+                gameLabel.textContent = 'Музика: Вимк';
+            }
+        }
+
+        function toggleMusic() {
+            const audio = getBgMusicElement();
+            if (!audio) return;
+
+            playSFX('click');
+
+            if (!audio.paused) {
+                audio.pause();
+                syncMusicButtons(false);
+                showToast('🔇 Музику вимкнено');
+                return;
+            }
+
+            audio.volume = 0.45;
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    syncMusicButtons(true);
+                    showToast('🎵 Грає фонова музика ');
+                }).catch(() => {
+                    syncMusicButtons(false);
+                    showToast('⚠️ Не вдалося відтворити 1.mp3. Перевірте файл у папці з index.html');
+                });
+            } else {
+                syncMusicButtons(true);
+            }
+        }
+
+        function ensureSfxContext() {
+            try {
+                if (!state.sfxCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return null;
+                    state.sfxCtx = new AudioContextClass();
+                }
+                if (state.sfxCtx.state === 'suspended') {
+                    state.sfxCtx.resume();
+                }
+                return state.sfxCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playTone(ctx, { freq = 440, endFreq = null, type = 'sine', startOffset = 0, duration = 0.14, volume = 0.08 }) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const t0 = ctx.currentTime + startOffset;
+            const t1 = t0 + duration;
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t0);
+            if (endFreq !== null) {
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t1);
+            }
+
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(volume, t0 + Math.min(0.015, duration * 0.25));
+            gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t1 + 0.01);
+        }
+
+        function playSFX(type) {
+            const ctx = ensureSfxContext();
+            if (!ctx) return;
+
+            try {
+                switch (type) {
+                    case 'click':
+                        playTone(ctx, { freq: 620, endFreq: 780, type: 'sine', duration: 0.06, volume: 0.05 });
+                        break;
+                    case 'open':
+                        playTone(ctx, { freq: 440, endFreq: 587.33, type: 'triangle', duration: 0.09, volume: 0.06 });
+                        break;
+                    case 'portal':
+                        playTone(ctx, { freq: 392.00, endFreq: 587.33, type: 'sine', startOffset: 0, duration: 0.14, volume: 0.07 });
+                        playTone(ctx, { freq: 587.33, endFreq: 880.00, type: 'triangle', startOffset: 0.11, duration: 0.2, volume: 0.08 });
+                        break;
+                    case 'correct':
+                        playTone(ctx, { freq: 523.25, type: 'triangle', startOffset: 0, duration: 0.11, volume: 0.1 });
+                        playTone(ctx, { freq: 659.25, type: 'triangle', startOffset: 0.09, duration: 0.11, volume: 0.1 });
+                        playTone(ctx, { freq: 783.99, type: 'triangle', startOffset: 0.18, duration: 0.13, volume: 0.11 });
+                        playTone(ctx, { freq: 1046.50, type: 'sine', startOffset: 0.28, duration: 0.24, volume: 0.11 });
+                        break;
+                    case 'wrong':
+                        playTone(ctx, { freq: 240, endFreq: 185, type: 'sawtooth', startOffset: 0, duration: 0.16, volume: 0.08 });
+                        playTone(ctx, { freq: 175, endFreq: 120, type: 'sawtooth', startOffset: 0.15, duration: 0.24, volume: 0.08 });
+                        break;
+                    case 'code_success':
+                        playTone(ctx, { freq: 440.00, type: 'triangle', startOffset: 0, duration: 0.14, volume: 0.09 });
+                        playTone(ctx, { freq: 554.37, type: 'triangle', startOffset: 0.08, duration: 0.14, volume: 0.09 });
+                        playTone(ctx, { freq: 659.25, type: 'triangle', startOffset: 0.16, duration: 0.16, volume: 0.1 });
+                        playTone(ctx, { freq: 880.00, type: 'sine', startOffset: 0.26, duration: 0.32, volume: 0.11 });
+                        break;
+                    case 'code_wrong':
+                        playTone(ctx, { freq: 311.13, endFreq: 261.63, type: 'square', startOffset: 0, duration: 0.13, volume: 0.05 });
+                        playTone(ctx, { freq: 233.08, endFreq: 174.61, type: 'square', startOffset: 0.13, duration: 0.22, volume: 0.05 });
+                        break;
+                    case 'finish':
+                        playTone(ctx, { freq: 523.25, type: 'triangle', startOffset: 0, duration: 0.12, volume: 0.1 });
+                        playTone(ctx, { freq: 659.25, type: 'triangle', startOffset: 0.11, duration: 0.12, volume: 0.1 });
+                        playTone(ctx, { freq: 783.99, type: 'triangle', startOffset: 0.22, duration: 0.14, volume: 0.1 });
+                        playTone(ctx, { freq: 1046.50, type: 'triangle', startOffset: 0.34, duration: 0.35, volume: 0.12 });
+                        break;
+                    default:
+                        playTone(ctx, { freq: 520, endFreq: 640, type: 'sine', duration: 0.07, volume: 0.05 });
+                }
+            } catch (e) {}
+        }
+
+        /* ==================== ПЕРЕМИКАННЯ ЕКРАНІВ ==================== */
+        function activateView(viewId) {
+            ['screen-register', 'screen-rules', 'game-wrapper', 'screen-finish'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function goToRules() {
+            const nameVal = document.getElementById('input-name').value.trim();
+            const classVal = document.getElementById('input-class').value.trim();
+            const errEl = document.getElementById('reg-error');
+
+            if (!nameVal || !classVal) {
+                playSFX('wrong');
+                errEl.classList.remove('hidden');
+                return;
+            }
+            playSFX('click');
+            errEl.classList.add('hidden');
+            state.studentName = nameVal;
+            state.studentClass = classVal;
+
+            document.getElementById('rules-student-name').textContent = `${state.studentName} (${state.studentClass})`;
+            activateView('screen-rules');
+        }
+
+        function startGame() {
+            playSFX('open');
+            state.level = 1;
+            state.score = 0;
+            state.foundCount = 0;
+            state.seconds = 0;
+            state.missClicks = 0;
+            state.taskStatus = {};
+            state.portalUnlocked = { 1: false, 2: false, 3: false };
+            state.lettersL1 = [];
+            state.lettersL2 = [];
+            state.lettersL3 = [];
+
+            document.getElementById('hud-student').textContent = `${state.studentName} (${state.studentClass})`;
+            initSceneMissHandler();
+            loadLevel(1);
+            activateView('game-wrapper');
+            startTimer();
+        }
+
+        /* ==================== ТАЙМЕР ==================== */
+        function startTimer() {
+            stopTimer();
+            updateTimerDisplay();
+            state.timerInterval = setInterval(() => {
+                state.seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function formatTime(totalSec) {
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('hud-timer').textContent = formatTime(state.seconds);
+        }
+
+        /* ==================== РЕНДЕРИНГ РІВНЯ ТА ФОЛБЕК ЗОБРАЖЕНЬ ==================== */
+        function loadLevel(lvl) {
+            state.level = lvl;
+            const bgImg = document.getElementById('scene-bg');
+            bgImg.dataset.level = lvl;
+            bgImg.src = `image/${lvl}.png`;
+
+            updateHUD();
+            renderHotspots();
+            renderLetterPanels();
+        }
+
+        function handleImageFallback(imgEl) {
+            const lvl = Number(imgEl.dataset.level || state.level);
+            if (lvl === 1) {
+                const svg1 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 559">
+                    <defs>
+                        <radialGradient id="sp1" cx="50%" cy="35%" r="70%">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#050816"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="1024" height="559" fill="url(#sp1)"/>
+                    <circle cx="200" cy="260" r="115" fill="#1d4ed8" opacity="0.85"/>
+                    <ellipse cx="580" cy="140" rx="80" ry="34" transform="rotate(-20 580 140)" fill="none" stroke="#a855f7" stroke-width="8"/>
+                    <circle cx="732" cy="170" r="26" fill="#cbd5e1"/>
+                    <polygon points="0,0 1024,0 1024,559 0,559 0,0 155,60 105,320 915,320 870,60 155,60" fill="#1e293b" fill-rule="evenodd"/>
+                    <rect x="468" y="16" width="104" height="22" rx="8" fill="#f59e0b"/>
+                    <polygon points="235,310 789,310 845,559 179,559" fill="#0f172a" stroke="#475569" stroke-width="4"/>
+                    <rect x="422" y="255" width="170" height="86" rx="12" fill="#0284c7" stroke="#38bdf8" stroke-width="3"/>
+                    <rect x="470" y="388" width="100" height="32" rx="8" fill="#38bdf8" stroke="#fde047" stroke-width="2"/>
+                </svg>`;
+                imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg1);
+            } else if (lvl === 2) {
+                const svg2 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 559">
+                    <defs>
+                        <linearGradient id="sp2" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#090d2e"/>
+                            <stop offset="65%" stop-color="#311068"/>
+                            <stop offset="100%" stop-color="#6d28d9"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1024" height="559" fill="url(#sp2)"/>
+                    <circle cx="150" cy="72" r="44" fill="#c084fc"/>
+                    <ellipse cx="150" cy="72" rx="82" ry="16" transform="rotate(-22 150 72)" fill="none" stroke="#e9d5ff" stroke-width="5"/>
+                    <circle cx="732" cy="100" r="52" fill="#2563eb"/>
+                    <path d="M0,370 Q250,320 520,375 T1024,355 L1024,559 L0,559 Z" fill="#4c1d95"/>
+                    <rect x="40" y="205" width="165" height="185" rx="20" fill="#64748b"/>
+                    <rect x="158" y="322" width="56" height="66" rx="24" fill="#f59e0b" stroke="#fde047" stroke-width="3"/>
+                    <rect x="735" y="352" width="32" height="28" rx="8" fill="#ef4444" stroke="#fde047" stroke-width="2"/>
+                </svg>`;
+                imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg2);
+            } else {
+                const svg3 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 559">
+                    <defs>
+                        <linearGradient id="sp3" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#1e3a8a"/>
+                            <stop offset="55%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#fb923c"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1024" height="559" fill="url(#sp3)"/>
+                    <circle cx="470" cy="195" r="125" fill="#93c5fd" opacity="0.75"/>
+                    <polygon points="670,145 745,130 725,160" fill="#f8fafc" stroke="#fde047" stroke-width="3"/>
+                    <path d="M0,0 L1024,0 L1024,559 L0,559 Z M275,90 L795,90 L795,355 L275,355 Z" fill="#cbd5e1" fill-rule="evenodd"/>
+                    <rect x="0" y="345" width="390" height="214" rx="22" fill="#2563eb"/>
+                    <ellipse cx="535" cy="515" rx="185" ry="44" fill="#1e3a8a"/>
+                    <rect x="860" y="220" width="155" height="115" rx="12" fill="#0284c7"/>
+                </svg>`;
+                imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg3);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-level').textContent = `${state.level} / 3`;
+            document.getElementById('hud-found').textContent = `${state.foundCount} / ${MAX_FOUND}`;
+            document.getElementById('hud-score').textContent = `${state.score} / ${MAX_TASKS}`;
+
+            const tipEl = document.getElementById('portal-tip');
+            if (state.level === 1) {
+                tipEl.textContent = '💡 Збери літери 1-го рівня та натисни на центральний синій пульт під радаром!';
+            } else if (state.level === 2) {
+                tipEl.textContent = '💡 Збери 10 літер 2-го рівня та натисни на шлюз ліворуч!';
+            } else {
+                tipEl.textContent = '💡 Знайди всі 14 об’єктів у каюті та натисни на літаючий шатл у вікні для фінішу!';
+            }
+        }
+
+        function renderHotspots() {
+            const layer = document.getElementById('hotspots-layer');
+            layer.innerHTML = '';
+
+            const levelTasks = TASKS.filter(t => t.level === state.level);
+            levelTasks.forEach(task => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hotspot';
+                btn.style.left = `${task.x}%`;
+                btn.style.top = `${task.y}%`;
+                btn.title = task.label;
+
+                const status = state.taskStatus[task.id];
+                if (status === 'correct') {
+                    btn.innerHTML = '<span class="text-sm sm:text-base drop-shadow">✅</span>';
+                } else if (status === 'wrong') {
+                    btn.innerHTML = '<span class="text-sm sm:text-base drop-shadow">❌</span>';
+                }
+
+                btn.onclick = () => handleTaskClick(task);
+                layer.appendChild(btn);
+            });
+
+            const portal = PORTALS[state.level];
+            const portalBtn = document.createElement('button');
+            portalBtn.type = 'button';
+            portalBtn.className = 'hotspot hotspot-portal';
+            portalBtn.style.left = `${portal.x}%`;
+            portalBtn.style.top = `${portal.y}%`;
+            portalBtn.title = portal.label;
+            portalBtn.innerHTML = '<span class="text-yellow-300 text-lg sm:text-xl leading-none" style="filter: drop-shadow(0 0 4px rgba(15, 23, 42, 0.85));">🌀</span>';
+            portalBtn.onclick = () => openPortalModal();
+            layer.appendChild(portalBtn);
+        }
+
+        function renderLetterPanels() {
+            renderSingleLetterRow('letters-l1', state.lettersL1, LEVEL_COUNTS[1]);
+            renderSingleLetterRow('letters-l2', state.lettersL2, LEVEL_COUNTS[2]);
+            renderSingleLetterRow('letters-l3', state.lettersL3, LEVEL_COUNTS[3]);
+            document.getElementById('count-l1').textContent = `${state.lettersL1.length} / ${LEVEL_COUNTS[1]}`;
+            document.getElementById('count-l2').textContent = `${state.lettersL2.length} / ${LEVEL_COUNTS[2]}`;
+            document.getElementById('count-l3').textContent = `${state.lettersL3.length} / ${LEVEL_COUNTS[3]}`;
+        }
+
+        function renderSingleLetterRow(containerId, lettersArr, totalSlots) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            for (let i = 0; i < totalSlots; i++) {
+                const span = document.createElement('span');
+                if (i < lettersArr.length) {
+                    span.className = 'letter-chip';
+                    span.textContent = lettersArr[i];
+                } else {
+                    span.className = 'letter-slot-empty';
+                    span.textContent = '?';
+                }
+                container.appendChild(span);
+            }
+        }
+
+        /* ==================== РОБОТА ІЗ ЗАВДАННЯМИ ==================== */
+        function handleTaskClick(task) {
+            const status = state.taskStatus[task.id];
+            if (status === 'correct') {
+                playSFX('click');
+                showToast(`✅ Завдання #${task.id} вже виконано! Отримана літера: «${task.letter}»`);
+                return;
+            }
+            if (status === 'wrong') {
+                playSFX('click');
+                showToast(`❌ Завдання #${task.id} вже використано!`);
+                return;
+            }
+            playSFX('open');
+            openTaskModal(task);
+        }
+
+        function openTaskModal(task) {
+    state.currentTaskId = task.id;
+    document.getElementById('task-badge').textContent = `Рівень ${task.level} • Завдання #${task.id} • ${task.topic}`;
+
+    const diagramEl = document.getElementById('task-diagram');
+    if (task.image) {
+        diagramEl.innerHTML = `<img src="${task.image}" alt="Схема до завдання #${task.id}" class="w-full max-w-[300px] h-auto rounded-xl object-contain">`;
+    } else {
+        diagramEl.innerHTML = task.svg || '';
+    }
+
+    document.getElementById('task-question').innerHTML = formatFractions(task.question);
+
+    const input = document.getElementById('task-answer-input');
+    input.value = '';
+    const feedback = document.getElementById('task-feedback');
+    feedback.classList.add('hidden');
+
+    document.getElementById('modal-task').classList.add('active');
+    setTimeout(() => input.focus(), 80);
+}
+
+        function closeTaskModal() {
+            playSFX('click');
+            document.getElementById('modal-task').classList.remove('active');
+            state.currentTaskId = null;
+        }
+
+        function submitTaskAnswer() {
+            if (!state.currentTaskId) return;
+            const task = TASKS.find(t => t.id === state.currentTaskId);
+            if (!task) return;
+
+            const inputEl = document.getElementById('task-answer-input');
+            const feedbackEl = document.getElementById('task-feedback');
+
+            const userAns = inputEl.value.trim().toLowerCase().replace(/\s+/g, '').replace('.', ',');
+            const correctAns = task.answer.trim().toLowerCase().replace(/\s+/g, '').replace('.', ',');
+
+            if (!userAns) {
+                playSFX('wrong');
+                feedbackEl.textContent = '⚠️ Впиши відповідь перед підтвердженням!';
+                feedbackEl.className = 'text-sm font-extrabold mt-2.5 text-amber-600';
+                feedbackEl.classList.remove('hidden');
+                return;
+            }
+
+            state.foundCount++;
+
+            if (userAns === correctAns) {
+                playSFX('correct');
+                state.taskStatus[task.id] = 'correct';
+                state.score++;
+
+                if (task.level === 1) {
+                    state.lettersL1.push(task.letter);
+                } else if (task.level === 2) {
+                    state.lettersL2.push(task.letter);
+                } else {
+                    state.lettersL3.push(task.letter);
+                }
+
+                updateHUD();
+                renderHotspots();
+                renderLetterPanels();
+                closeTaskModal();
+                showToast(`🎉 Правильно! +1 бал та відкрито літеру «${task.letter}»!`);
+            } else {
+                playSFX('wrong');
+                state.taskStatus[task.id] = 'wrong';
+                updateHUD();
+                renderHotspots();
+                closeTaskModal();
+                showToast(`❌ Помилка!`);
+            }
+        }
+
+        /* ==================== ПОРТАЛИ (КОДОВІ СЛОВА) ==================== */
+        function openPortalModal() {
+            playSFX('portal');
+            const modal = document.getElementById('modal-portal');
+            const iconEl = document.getElementById('portal-icon');
+            const titleEl = document.getElementById('portal-title');
+            const descEl = document.getElementById('portal-desc');
+            const hintEl = document.getElementById('portal-progress-hint');
+            const previewEl = document.getElementById('portal-letters-preview');
+            const inputEl = document.getElementById('portal-code-input');
+            const errEl = document.getElementById('portal-error');
+
+            inputEl.value = '';
+            errEl.classList.add('hidden');
+            previewEl.innerHTML = '';
+
+            const collected = state.level === 1
+                ? state.lettersL1
+                : state.level === 2
+                    ? state.lettersL2
+                    : state.lettersL3;
+            const totalForLevel = LEVEL_COUNTS[state.level];
+
+            hintEl.textContent = `Зібрано літер на цьому рівні: ${collected.length} з ${totalForLevel}`;
+
+            if (collected.length === 0) {
+                previewEl.innerHTML = '<span class="text-xs text-slate-400 font-bold">Поки що не зібрано жодної літери</span>';
+            } else {
+                collected.forEach(ch => {
+                    const chip = document.createElement('span');
+                    chip.className = 'letter-chip';
+                    chip.textContent = ch;
+                    previewEl.appendChild(chip);
+                });
+            }
+
+            if (state.level === 1) {
+                iconEl.textContent = '🛸';
+                titleEl.textContent = 'Пульт переходу на 2-й рівень';
+                descEl.textContent = 'Склади назву науки з літер 1-го рівня та введи його українською мовою, щоб здійснити посадку на планету!';
+            } else if (state.level === 2) {
+                iconEl.textContent = '🚪';
+                titleEl.textContent = 'Шлюз переходу на 3-й рівень';
+                descEl.textContent = 'Склади прізвище видатного давньогрецького вченого Фалеса з літер 2-го рівня, щоб увійти в каюту корабля!';
+            } else {
+                iconEl.textContent = '🚀';
+                titleEl.textContent = 'Космічний шатл повернення додому';
+                descEl.textContent = 'Склади ключове геометричне поняття зі знайдених літер 3-го рівня, щоб запустити шатл і завершити квест!';
+            }
+
+            modal.classList.add('active');
+            setTimeout(() => inputEl.focus(), 80);
+        }
+
+        function closePortalModal() {
+            playSFX('click');
+            document.getElementById('modal-portal').classList.remove('active');
+        }
+
+       function checkPortalCode() {
+    const inputEl = document.getElementById('portal-code-input');
+    const errEl = document.getElementById('portal-error');
+    const entered = inputEl.value.trim().toLowerCase().replace(/\s+/g, '');
+    const expected = (LEVEL_PASSWORDS[state.level] || '').toLowerCase().replace(/\s+/g, '');
+
+    if (entered === expected) {
+        playSFX('code_success');
+        if (!state.portalUnlocked[state.level]) {
+            state.portalUnlocked[state.level] = true;
+            state.foundCount++;
+            updateHUD();
+        }
+        closePortalModal();
+
+        if (state.level === 1) {
+            showToast(`🚀 Код «${LEVEL_PASSWORDS[1].toUpperCase()}» прийнято! Перехід на 2-й рівень!`);
+            loadLevel(2);
+        } else if (state.level === 2) {
+            showToast(`🛸 Код «${LEVEL_PASSWORDS[2].toUpperCase()}» прийнято! Перехід на 3-й рівень!`);
+            loadLevel(3);
+        } else {
+            finishQuest(true);
+        }
+    } else {
+        playSFX('code_wrong');
+        errEl.textContent = '❌ Невірне кодове слово! Спробуй ще раз.';
+        errEl.classList.remove('hidden');
+    }
+}
+
+        /* ==================== ЗАВЕРШЕННЯ ТА КОНФЕТІ ==================== */
+        function openFinishConfirmModal() {
+            playSFX('open');
+            document.getElementById('modal-confirm-finish').classList.add('active');
+        }
+
+        function closeFinishConfirmModal() {
+            playSFX('click');
+            document.getElementById('modal-confirm-finish').classList.remove('active');
+        }
+
+        function finishQuest(withConfetti) {
+            closeFinishConfirmModal();
+            stopTimer();
+            playSFX('finish');
+
+            const grade = Math.max(1, Math.round((state.score / MAX_TASKS) * 12));
+
+            document.getElementById('res-student').textContent = `${state.studentName} (${state.studentClass})`;
+            document.getElementById('res-score').textContent = `${state.score} / ${MAX_TASKS}`;
+            document.getElementById('res-grade').textContent = `${grade} балів`;
+            document.getElementById('res-time').textContent = formatTime(state.seconds);
+
+            activateView('screen-finish');
+            if (withConfetti || state.score > 0) {
+                launchConfetti();
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#fde047', '#a855f7', '#ff6b6b', '#38bdf8', '#10b981', '#f97316'];
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+                piece.style.animationDelay = `${Math.random() * 0.6}s`;
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4800);
+            }
+        }
+
+        function resetQuest() {
+            playSFX('click');
+            stopTimer();
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-class').value = '';
+            activateView('screen-register');
+        }
+
+/* ==================== КОСМІЧНА ХМАРКА ПРИ ПРОМАХАХ ==================== */
+        let bubbleTimer = null;
+
+        function initSceneMissHandler() {
+            const layer = document.getElementById('hotspots-layer');
+            if (!layer || layer.dataset.missBound) return;
+            layer.dataset.missBound = 'true';
+
+            layer.addEventListener('click', (e) => {
+                if (e.target !== layer) return;
+
+                state.missClicks = (state.missClicks || 0) + 1;
+                if (state.missClicks < 3) return;
+
+                state.missClicks = 0;
+
+                const rect = layer.getBoundingClientRect();
+                const xPx = Math.max(70, Math.min(rect.width - 70, e.clientX - rect.left));
+                const yPx = Math.max(55, Math.min(rect.height - 20, e.clientY - rect.top));
+
+                const phrase = missPhrases[Math.floor(Math.random() * missPhrases.length)];
+                showSpaceBubble(phrase, xPx, yPx);
+            });
+        }
+
+        function showSpaceBubble(text, xPx, yPx) {
+            const bubble = document.getElementById('space-bubble');
+            if (!bubble) return;
+
+            bubble.textContent = `🛸 ${text}`;
+            bubble.style.left = `${xPx}px`;
+            bubble.style.top = `${yPx}px`;
+
+            bubble.classList.remove('show');
+            void bubble.offsetWidth;
+            bubble.classList.add('show');
+
+            if (bubbleTimer) clearTimeout(bubbleTimer);
+            bubbleTimer = setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 2400);
+        }
+
+        /* ==================== СПЛИВАЮЧІ ПІДКАЗКИ ==================== */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+function toggleFullscreen() {
+    playSFX('click');
+    const target = document.getElementById('game-wrapper') || document.documentElement;
+
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (target.requestFullscreen) {
+            target.requestFullscreen().catch(() => {
+                showToast('⚠️ Браузер заблокував повноекранний режим');
+            });
+        } else if (target.webkitRequestFullscreen) {
+            target.webkitRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        }
+    }
+}
+
+function syncFullscreenButton() {
+    const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const iconEl = document.getElementById('fullscreen-icon');
+    const labelEl = document.getElementById('fullscreen-label');
+    if (!iconEl || !labelEl) return;
+
+    if (isFull) {
+        iconEl.textContent = '🗗';
+        labelEl.textContent = 'Згорнути вікно';
+    } else {
+        iconEl.textContent = '⛶';
+        labelEl.textContent = 'На весь екран';
+    }
+}
+
+document.addEventListener('fullscreenchange', syncFullscreenButton);
+document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+
+/* ==================== ПОВНОЕКРАННИЙ РЕЖИМ РОБОЧОЇ ОБЛАСТІ ==================== */
+        function toggleSceneFullscreen() {
+            playSFX('click');
+            const sceneEl = document.getElementById('scene-wrapper');
+            if (!sceneEl) return;
+
+            const isFs = document.fullscreenElement === sceneEl || document.webkitFullscreenElement === sceneEl;
+
+            if (!isFs) {
+                if (sceneEl.requestFullscreen) {
+                    sceneEl.requestFullscreen().catch(() => {
+                        showToast('⚠️ Не вдалося відкрити повноекранний режим');
+                    });
+                } else if (sceneEl.webkitRequestFullscreen) {
+                    sceneEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function updateSceneFsButton() {
+            const sceneEl = document.getElementById('scene-wrapper');
+            const isFs = Boolean(
+                sceneEl && (document.fullscreenElement === sceneEl || document.webkitFullscreenElement === sceneEl)
+            );
+            const iconEl = document.getElementById('scene-fs-icon');
+            const btnEl = document.getElementById('scene-fs-btn');
+            if (!iconEl || !btnEl) return;
+
+            if (isFs) {
+                iconEl.textContent = '✕';
+                btnEl.title = 'Вийти з повноекранного режиму';
+            } else {
+                iconEl.textContent = '⛶';
+                btnEl.title = 'На весь екран';
+            }
+            btnEl.blur();
+        }
+
+function formatFractions(text = '') {
+    const frac = (num, den) =>
+        `<span class="math-frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+
+    // 1. Мішані дроби: "1 1/2" або "-2 3/4"
+    let out = text.replace(
+        /(^|[\s(])(-?\d+)\s+(\d+)\s*\/\s*(\d+)(?=[\s.,;:!?)=]|$)/g,
+        (_, prefix, whole, num, den) =>
+            `${prefix}<span class="math-mixed"><span>${whole}</span>${frac(num, den)}</span>`
+    );
+
+    // 2. Звичайні дроби з числами або змінною (x, y, n, a, b): "3/8", "x / 4", "12 / 3"
+    out = out.replace(
+        /(^|[\s(])(-?(?:\d+|[a-zA-Zа-яА-ЯіІїЇєЄ]))\s*\/\s*(\d+|[a-zA-Zа-яА-ЯіІїЇєЄ])(?=[\s.,;:!?)=]|$)/g,
+        (_, prefix, num, den) => `${prefix}${frac(num, den)}`
+    );
+
+    return out;
+}        document.addEventListener('fullscreenchange', updateSceneFsButton);
+        document.addEventListener('webkitfullscreenchange', updateSceneFsButton);
+    
+
+</script>
+</body>
+</html>
